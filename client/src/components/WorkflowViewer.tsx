@@ -24,7 +24,7 @@ export function WorkflowViewer({ workflow, onRegenerate }: WorkflowViewerProps) 
   };
 
   const handleShare = async () => {
-    if (navigator.share) {
+    if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
           title: workflow.taskQuestion,
@@ -64,7 +64,7 @@ export function WorkflowViewer({ workflow, onRegenerate }: WorkflowViewerProps) 
               >
                 <Download className="h-4 w-4" />
               </Button>
-              {navigator.share && (
+              {typeof navigator !== 'undefined' && navigator.share && (
                 <Button
                   variant="outline"
                   size="icon"

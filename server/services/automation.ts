@@ -15,7 +15,7 @@ export class BrowserAutomation {
         '--disable-dev-shm-usage',
         '--disable-gpu',
       ],
-    });
+    } as any);
     this.page = await this.browser.newPage();
     await this.page.setViewport({ width: 1280, height: 720 });
   }
@@ -36,7 +36,6 @@ export class BrowserAutomation {
     
     const screenshot = await this.page.screenshot({
       type: "png",
-      fullPage: false,
     });
     return `data:image/png;base64,${screenshot.toString("base64")}`;
   }
@@ -63,7 +62,7 @@ export class BrowserAutomation {
           if (step.selector) {
             await this.page.waitForSelector(step.selector, { timeout: 10000 });
             await this.page.click(step.selector);
-            await this.page.waitForTimeout(1000);
+            await new Promise(resolve => setTimeout(resolve, 1000));
           }
           break;
 
@@ -71,20 +70,20 @@ export class BrowserAutomation {
           if (step.selector && step.value) {
             await this.page.waitForSelector(step.selector, { timeout: 10000 });
             await this.page.type(step.selector, step.value);
-            await this.page.waitForTimeout(500);
+            await new Promise(resolve => setTimeout(resolve, 500));
           }
           break;
 
         case "wait":
           const waitTime = step.value ? parseInt(step.value) : 2000;
-          await this.page.waitForTimeout(waitTime);
+          await new Promise(resolve => setTimeout(resolve, waitTime));
           break;
 
         case "scroll":
           await this.page.evaluate(() => {
             window.scrollBy(0, window.innerHeight);
           });
-          await this.page.waitForTimeout(500);
+          await new Promise(resolve => setTimeout(resolve, 500));
           break;
 
         default:
@@ -110,7 +109,7 @@ export class BrowserAutomation {
 
       // Initial navigation
       await this.page!.goto(targetUrl, { waitUntil: "networkidle2", timeout: 30000 });
-      await this.page!.waitForTimeout(2000);
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       // Capture initial state
       const initialScreenshot = await this.captureScreenshot();

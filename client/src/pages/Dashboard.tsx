@@ -18,10 +18,11 @@ export default function Dashboard() {
   });
 
   const generateMutation = useMutation({
-    mutationFn: async (data: TaskRequest) => {
-      return await apiRequest<Workflow>("POST", "/api/workflows/generate", data);
+    mutationFn: async (data: TaskRequest): Promise<Workflow> => {
+      const response = await apiRequest("POST", "/api/workflows/generate", data);
+      return response as unknown as Workflow;
     },
-    onSuccess: (workflow) => {
+    onSuccess: (workflow: Workflow) => {
       queryClient.invalidateQueries({ queryKey: ["/api/workflows"] });
       setSelectedWorkflowId(workflow.id);
       toast({
