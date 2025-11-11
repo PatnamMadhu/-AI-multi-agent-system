@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["chromium", "nss", "freetype", "harfbuzz", "cacert", "fontconfig", "glib", "atk", "gtk3", "pango", "cairo", "cups", "xorg.libX11", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXext", "xorg.libXfixes", "xorg.libXrandr", "xorg.libxcb", "mesa", "expat", "alsa-lib", "at-spi2-atk", "at-spi2-core"]
+packages = ["chromium", "nss", "freetype", "harfbuzz", "cacert", "fontconfig", "glib", "atk", "gtk3", "pango", "cairo", "cups", "xorg.libX11", "xorg.libXcomposite", "xorg.libXdamage", "xorg.libXext", "xorg.libXfixes", "xorg.libXrandr", "xorg.libxcb", "mesa", "expat", "alsa-lib", "at-spi2-atk", "at-spi2-core", "gti"]
 
 [deployment]
 deploymentTarget = "autoscale"
