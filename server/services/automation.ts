@@ -7,13 +7,19 @@ export class BrowserAutomation {
   private page: Page | null = null;
 
   async initialize(): Promise<void> {
+    const chromiumPath = process.env.PUPPETEER_EXECUTABLE_PATH || 
+      '/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium';
+    
     this.browser = await puppeteer.launch({
       headless: true,
+      executablePath: chromiumPath,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
         '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-dev-tools',
       ],
     } as any);
     this.page = await this.browser.newPage();
