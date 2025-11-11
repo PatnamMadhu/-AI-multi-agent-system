@@ -7,21 +7,36 @@ export class BrowserAutomation {
   private page: Page | null = null;
 
   async initialize(): Promise<void> {
-    const chromiumPath = process.env.PUPPETEER_EXECUTABLE_PATH || 
-      '/nix/store/zi4f80l169xlmivz8vja8wlphq74qqk0-chromium-125.0.6422.141/bin/chromium';
-    
+    // Try multiple ways to find Chromium
+    let chromiumPath: string | undefined;
+
+    if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+      chromiumPath = process.env.PUPPETEER_EXECUTABLE_PATH;
+    } else {
+      try {
+        // Puppeteer's bundled Chromium path (works if not stripped in Nix)
+        chromiumPath = puppeteer.executablePath();
+      } catch {
+        // Fallback for NixOS system Chromium
+        chromiumPath = "/run/current-system/sw/bin/chromium";
+      }
+    }
+
+    console.log(`Launching Chromium from: ${chromiumPath}`);
+
     this.browser = await puppeteer.launch({
       headless: true,
       executablePath: chromiumPath,
       args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-        '--disable-software-rasterizer',
-        '--disable-dev-tools',
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--disable-software-rasterizer",
+        "--disable-dev-tools",
       ],
-    } as any);
+    });
+
     this.page = await this.browser.newPage();
     await this.page.setViewport({ width: 1280, height: 720 });
   }
@@ -39,10 +54,8 @@ export class BrowserAutomation {
 
   async captureScreenshot(): Promise<string> {
     if (!this.page) throw new Error("Browser not initialized");
-    
-    const screenshot = await this.page.screenshot({
-      type: "png",
-    });
+
+    const screenshot = await this.page.screenshot({ type: "png" });
     return `data:image/png;base64,${screenshot.toString("base64")}`;
   }
 
@@ -56,19 +69,23 @@ export class BrowserAutomation {
 
     try {
       switch (step.action) {
-        case "navigate":
-          const urlToNavigate = step.value || step.url || step.selector || targetUrl || "";
-          if (!urlToNavigate) {
-            throw new Error("Navigate action requires a URL");
-          }
-          await this.page.goto(urlToNavigate, { waitUntil: "networkidle2", timeout: 30000 });
+        case "navigate": {
+          const urlToNavigate =
+            step.value || step.url || step.selector || targetUrl || "";
+          if (!urlToNavigate) throw new Error("Navigate action requires a URL");
+
+          await this.page.goto(urlToNavigate, {
+            waitUntil: "networkidle2",
+            timeout: 30000,
+          });
           break;
+        }
 
         case "click":
           if (step.selector) {
             await this.page.waitForSelector(step.selector, { timeout: 10000 });
             await this.page.click(step.selector);
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await new Promise((r) => setTimeout(r, 1000));
           }
           break;
 
@@ -76,20 +93,21 @@ export class BrowserAutomation {
           if (step.selector && step.value) {
             await this.page.waitForSelector(step.selector, { timeout: 10000 });
             await this.page.type(step.selector, step.value);
-            await new Promise(resolve => setTimeout(resolve, 500));
+            await new Promise((r) => setTimeout(r, 500));
           }
           break;
 
-        case "wait":
+        case "wait": {
           const waitTime = step.value ? parseInt(step.value) : 2000;
-          await new Promise(resolve => setTimeout(resolve, waitTime));
+          await new Promise((r) => setTimeout(r, waitTime));
           break;
+        }
 
         case "scroll":
           await this.page.evaluate(() => {
             window.scrollBy(0, window.innerHeight);
           });
-          await new Promise(resolve => setTimeout(resolve, 500));
+          await new Promise((r) => setTimeout(r, 500));
           break;
 
         default:
@@ -114,8 +132,11 @@ export class BrowserAutomation {
       let stepNumber = 1;
 
       // Initial navigation
-      await this.page!.goto(targetUrl, { waitUntil: "networkidle2", timeout: 30000 });
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await this.page!.goto(targetUrl, {
+        waitUntil: "networkidle2",
+        timeout: 30000,
+      });
+      await new Promise((r) => setTimeout(r, 2000));
 
       // Capture initial state
       const initialScreenshot = await this.captureScreenshot();
@@ -152,15 +173,15 @@ export class BrowserAutomation {
 
             workflowSteps.push({
               stepNumber: stepNumber++,
-              description: description,
-              screenshot: screenshot,
+              description,
+              screenshot,
               url: currentUrl,
               timestamp: new Date().toISOString(),
             });
           }
         } catch (error) {
           console.error(`Failed to execute step: ${planStep.description}`, error);
-          // Continue with remaining steps even if one fails
+          // Continue with remaining steps
         }
       }
 
